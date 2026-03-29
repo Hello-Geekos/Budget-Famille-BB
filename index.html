@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Budget Famille</title>
+  <meta name="theme-color" content="#2d6df6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Budget Famille" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Budget familial</p>
+        <h1>Budget V16 iPhone</h1>
+      </div>
+      <div class="hero-actions">
+        <label>
+          <span>Mois actif</span>
+          <input id="month" type="month" />
+        </label>
+        <label>
+          <span>Période</span>
+          <select id="period">
+            <option value="1">1 mois</option>
+            <option value="3">3 mois</option>
+            <option value="6" selected>6 mois</option>
+            <option value="12">12 mois</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <section class="install-banner card" id="installBanner">
+      <strong>Installation iPhone</strong>
+      <p>Dans Safari : Partager → Sur l’écran d’accueil.</p>
+    </section>
+
+    <section class="grid kpis">
+      <article class="card">
+        <p class="kpi-label">Solde du mois</p>
+        <p id="balanceKpi" class="kpi-value">0 €</p>
+        <p id="balanceHint" class="muted">Ajoute revenus et dépenses.</p>
+      </article>
+      <article class="card">
+        <p class="kpi-label">Reste / semaine</p>
+        <p id="weeklyKpi" class="kpi-value">0 €</p>
+        <p class="muted">Semaines restantes du mois.</p>
+      </article>
+      <article class="card">
+        <p class="kpi-label">Épargne suggérée</p>
+        <p id="savingKpi" class="kpi-value">0 €</p>
+        <p class="muted">20% de la marge positive.</p>
+      </article>
+      <article class="card">
+        <p class="kpi-label">À venir</p>
+        <p id="upcomingKpi" class="kpi-value">0 €</p>
+        <p class="muted">Dépenses futures + projets.</p>
+      </article>
+    </section>
+
+    <section class="grid two-cols">
+      <article class="card">
+        <h2>Connexion</h2>
+        <div class="stack">
+          <label><span>Email</span><input id="email" type="email" placeholder="email" /></label>
+          <label><span>Mot de passe</span><input id="password" type="password" placeholder="mot de passe" /></label>
+          <div class="actions">
+            <button id="signupBtn" class="secondary">Créer</button>
+            <button id="loginBtn" class="primary">Login</button>
+          </div>
+          <p id="authStatus" class="muted">Pas connecté</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Revenus du mois</h2>
+        <div class="stack">
+          <label><span>Antoine</span><input id="incomeA" type="number" inputmode="decimal" placeholder="0" /></label>
+          <label><span>Mathilde</span><input id="incomeM" type="number" inputmode="decimal" placeholder="0" /></label>
+          <label><span>Autres</span><input id="incomeO" type="number" inputmode="decimal" placeholder="0" /></label>
+          <label><span>Objectif d’épargne</span><input id="savingGoal" type="number" inputmode="decimal" placeholder="0" /></label>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid two-cols">
+      <article class="card">
+        <h2>Ajout express de dépense</h2>
+        <div class="stack">
+          <label><span>Montant</span><input id="quickAmount" type="number" inputmode="decimal" placeholder="0" /></label>
+          <label><span>Nom de la dépense</span><input id="quickLabel" type="text" placeholder="Ex: Crédit voiture, EDF, Loyer" /></label>
+          <label>
+            <span>Catégorie</span>
+            <select id="quickCategory">
+              <option value="logement">Logement</option>
+              <option value="courses">Courses</option>
+              <option value="transport">Transport</option>
+              <option value="loisirs">Loisirs</option>
+              <option value="santé">Santé</option>
+              <option value="enfant">Enfant</option>
+              <option value="autres" selected>Autres</option>
+            </select>
+          </label>
+          <div class="grid two-mini">
+            <label><span>Date</span><input id="quickDate" type="date" /></label>
+            <label>
+              <span>Récurrence</span>
+              <select id="quickRecurrence">
+                <option value="none">Aucune</option>
+                <option value="monthly">Mensuelle</option>
+                <option value="quarterly">Trimestrielle</option>
+                <option value="yearly">Annuelle</option>
+              </select>
+            </label>
+          </div>
+          <label><span>Fin de récurrence (optionnelle)</span><input id="quickEndMonth" type="month" /></label>
+          <button id="quickAddBtn" class="primary">Ajouter maintenant</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Simulation de projet</h2>
+        <div class="stack">
+          <label><span>Nom du projet</span><input id="simName" type="text" placeholder="Vacances" /></label>
+          <label><span>Montant</span><input id="simAmount" type="number" inputmode="decimal" placeholder="0" /></label>
+          <label><span>Mois</span><input id="simMonth" type="month" /></label>
+          <button id="simulateBtn" class="secondary">Simuler</button>
+          <div id="simResult" class="muted"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="card">
+      <div class="tabs">
+        <button class="tab active" data-view="today">Aujourd’hui</button>
+        <button class="tab" data-view="month">Ce mois</button>
+        <button class="tab" data-view="future">À venir</button>
+      </div>
+      <h2 id="timelineTitle">Timeline</h2>
+      <div id="timeline" class="list"></div>
+    </section>
+
+    <section class="grid two-cols">
+      <article class="card">
+        <h2>Édition des dépenses du mois</h2>
+        <div id="monthlyExpensesEditor" class="list"></div>
+      </article>
+
+      <article class="card">
+        <h2>Listing des dépenses du mois</h2>
+        <div id="monthlyExpensesList" class="list"></div>
+      </article>
+    </section>
+
+    <section class="grid two-cols">
+      <article class="card">
+        <h2>Ajouter un projet</h2>
+        <div class="stack">
+          <label><span>Nom</span><input id="projectName" type="text" placeholder="Travaux, vacances..." /></label>
+          <label><span>Montant</span><input id="projectAmount" type="number" inputmode="decimal" placeholder="0" /></label>
+          <label><span>Mois</span><input id="projectMonth" type="month" /></label>
+          <button id="addProjectBtn" class="secondary">Ajouter projet</button>
+        </div>
+        <div id="projects" class="list top-space"></div>
+      </article>
+
+      <article class="card">
+        <h2>Répartition & alertes</h2>
+        <div id="splitBox" class="stack-sm"></div>
+        <hr />
+        <div id="alertsBox" class="stack-sm muted"></div>
+      </article>
+    </section>
+
+    <section class="grid two-cols">
+      <article class="card">
+        <h2>Répartition des catégories</h2>
+        <canvas id="categoryChart"></canvas>
+      </article>
+      <article class="card">
+        <h2>Projection</h2>
+        <canvas id="projectionChart"></canvas>
+      </article>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
